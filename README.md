@@ -85,7 +85,7 @@ fzf-global [symbol]
 
 Behavior:
 
-- Loads all global definitions via `gtags -s` (or `global -u`) into `fzf` so it
+- Loads all global definitions via `gtags -s` into `fzf` so it
   performs native fuzzy matching over every symbol.
 - A symbol can be passed as the first argument, which pre-filters the list.
 - Typing in the prompt re-filters the list; select one or more entries.

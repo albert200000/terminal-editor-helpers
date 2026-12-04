@@ -77,10 +77,8 @@ fzf-find() {
 fzf-global() {
     local initial_query="${1:-}"
 
-    if [ ! -f GTAGS ]; then
-        gtags -s 2>/dev/null || global -u
-    else
-        global -u 2>/dev/null || true
+    if ! command global -pq >/dev/null 2>&1; then
+        gtags -s 2>/dev/null
     fi
 
     local preview_b64
