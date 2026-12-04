@@ -73,6 +73,57 @@ fzf-find() {
 
     (( ${#selected[@]} )) && $EDITOR "${selected[@]}"
 }
+
+fzf-global() {
+    local initial_query="${1:-}"
+
+    if [ ! -f GTAGS ]; then
+        gtags -s 2>/dev/null || global -u
+    else
+        global -u 2>/dev/null || true
+    fi
+
+    local preview_b64
+    preview_b64=$(printf '%s' '
+f="$1"
+l="$2"
+[ -f "$f" ] || exit 0
+case "$l" in ""|*[!0-9]*) exit 0 ;; esac
+s=$(( l - 5 > 0 ? l - 5 : 1 ))
+e=$(( l + 5 ))
+sed -n "${s},${e}p" -- "$f" | nl -ba -v"$s"
+' | base64 -w0)
+
+    # Load all definitions into fzf so fzf performs native fuzzy matching
+    local selected
+    selected=$(global -x . 2>/dev/null \
+        | awk '{ sym=$1; line=$2; file=$3; $1=$2=$3=""; sub(/^[[:space:]]+/, "", $0); printf "%s\t%s\t%s: %s\n", file, line, sym, $0 }' \
+        | fzf --multi --cycle \
+            --query="$initial_query" \
+            --prompt='defs> ' \
+            --delimiter=$'\t' \
+            --with-nth=1,3.. \
+            --preview="sh -c \"\$(printf '%s' '$preview_b64' | base64 -d)\" _ {1} {2}" \
+            --preview-window down:10 \
+            --layout=reverse-list \
+            --color bg:#222222,preview-bg:#333333) || return
+
+    [[ -z $selected ]] && return
+
+    local -a lines editor_cmd
+    mapfile -t lines <<< "$selected"
+    read -r -a editor_cmd <<< "${EDITOR:-nano}"
+
+    local entry file line
+    for entry in "${lines[@]}"; do
+        IFS=$'\t' read -r file line _ <<< "$entry"
+        if [[ -n "$line" && "$line" =~ ^[0-9]+$ ]]; then
+            "${editor_cmd[@]}" "+$line" "$file" < /dev/tty
+        else
+            "${editor_cmd[@]}" "$file" < /dev/tty
+        fi
+    done
+}
 EOF
 
 touch "$BASHRC_FILE"

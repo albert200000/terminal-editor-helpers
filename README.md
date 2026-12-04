@@ -7,6 +7,7 @@ Extra bash helper functions that make searching and file-finding workflows faste
 - bash
 - grep
 - [fzf](https://github.com/junegunn/fzf)
+- global (needed by `fzf-global`)
 
 ## Installation
 
@@ -72,6 +73,24 @@ Behavior:
 - Inside a git repo, the file list is built with
   `git ls-files`; otherwise it uses `find`.
 - Select one or more entries; they are opened in `$EDITOR`.
+
+### fzf-global
+
+Launch `fzf` with a prompt to search for a global symbol, then select symbols
+to open at the definition (or symbol declaration) in your `$EDITOR`:
+
+```bash
+fzf-global [symbol]
+```
+
+Behavior:
+
+- Loads all global definitions via `gtags -s` (or `global -u`) into `fzf` so it
+  performs native fuzzy matching over every symbol.
+- A symbol can be passed as the first argument, which pre-filters the list.
+- Typing in the prompt re-filters the list; select one or more entries.
+  Each entry opens in your `$EDITOR`: the definition or declaration if the
+  definition has a line number, otherwise the containing file.
 
 ## License
 
